@@ -10,7 +10,7 @@ import "./config/mongodb.js";
 const app = express();
 
 app.use(cors({
-    origin:"https://netcore-website.onrender.com",
+    origin:"https://www.netcoremm.com",
     credentials: true
 }));
 
