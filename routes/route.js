@@ -13,7 +13,7 @@ router.post("/sendinquiryformdata", verifyToken, inquiryformdata);
 router.get("/fetchaccdatas", verifyToken, fetchaccdatas);
 router.get("/fetchinquirydatas", verifyToken, fetchinquirydatas);
 router.delete("/clearinquiryhistory", verifyToken, clearinquiryhistory);
-router.get("/fetchallinquirydatas", verifyToken, fetchallinquirydatas);
+router.get("/fetchallinquirydatas", fetchallinquirydatas);
 
 router.post("/refresh", refresh);
 
