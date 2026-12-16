@@ -19,6 +19,7 @@ export const inquiryformdata = async(req, res)=>{
     }
 }
 
+//Fetch inquiry form datas from NetCore Website by login UserId only
 export const fetchinquirydatas = async(req, res)=>{
     try{
         const userId = req.user.id;
@@ -36,6 +37,25 @@ export const fetchinquirydatas = async(req, res)=>{
         res.status(500).json({message:"Servre Error"});
     }
 }
+
+//Fetch all of inquiry form datas from Main Dashboard Monitor
+export const fetchallinquirydatas = async(req, res)=>{
+    try{
+        const fetchallinquirydatas = await inquiryformModel.find().sort({createdAt: -1});
+        console.log("All INQUIRY DATAS:", fetchallinquirydatas);
+
+        if(fetchallinquirydatas.length === 0){
+            return res.status(404).json({message:"Inquiry Datas not found"});
+        }
+        res.status(200).json(fetchallinquirydatas);
+    }catch(err){
+        console.log("Fetch All Inquiry Error:", err);
+        res.status(500).json({
+            message: "Server Error"
+        });
+    }
+};
+
 
 export const clearinquiryhistory = async(req, res)=>{
     try{
