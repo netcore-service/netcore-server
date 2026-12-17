@@ -27,6 +27,10 @@ export const trackPageView = async(req, res)=>{
         console.log("IP:", visitorIP);
         console.log("GeoIP result:", geo);
         console.log("Country:", country);
+        console.log("req.ip:", req.ip);
+        console.log("X-Forwarded-For:", req.headers["x-forwarded-for"]);
+        console.log("X-Real-IP:", req.headers["x-real-ip"]);
+        console.log("Remote Address:", req.socket.remoteAddress);
 
         //Validate required fields
         if(
