@@ -1,4 +1,5 @@
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 const router = express.Router();
 
 //Import Controllers
