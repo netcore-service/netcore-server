@@ -14,6 +14,19 @@ export const getTrackingSummary = async(req, res)=>{
             });
         }
 
+        //Current Myanmar date
+        const now = new Date();
+        const MYANMAR_OFFSET = 6.5 * 60 * 60 * 1000;
+        const myanmarNow = new Date(
+            now.getTime() + MYANMAR_OFFSET
+        );
+
+        const [ year, month, day ] = myanmarNow
+            .toISOString()
+            .slice(0, 10)
+            .split("-")
+            .map(Number);
+
         //Determine reporting period
         const daysBack = {
             today: 0,
@@ -27,7 +40,7 @@ export const getTrackingSummary = async(req, res)=>{
         )
         const startDateString = startCalendarDate
             .toISOString()
-            .slice(0, 18);
+            .slice(0, 10);
 
         //Convert Myanmar midnight into UTC timestamp
         const startDate = new Date(
