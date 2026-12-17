@@ -96,3 +96,87 @@ export const trackPageView = async(req, res)=>{
         });
     }
 };
+
+//Get visitor list
+export const getVisitors = async(req, res)=>{
+    try{
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
+        const skip = (page - 1) * limit;
+
+        const [visitors, totalVisitors] = await Promise.all([
+            visitorModel.find({ siteId: "netcoremm" })
+                .sort({ lastSeen: -1 })
+                .skip(skip)
+                .limit(limit)
+                .select("visitorId firstSeen totalPageViews deviceType browser os conuntry")
+                .lean(),
+            visitorModel.countDocuments({
+                siteId: "netcoremm"
+            })
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            data:{
+                visitors,
+                pagination:{
+                    currentPage: page,
+                    totalPages: Math.ceil(totalVisitors / limit),
+                    totalVisitors,
+                    limit
+                }
+            }
+        });
+    }catch(err){
+        console.log("Get Visitors Error:", err);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve visitors."
+        });
+    }
+};
+
+//Get Visitor Details and page view history
+export const getVisitorDetails = async(req, res)=>{
+    try{
+        const { visitorId } = req.params;
+
+        const visitor = await visitorModel.fineOne({
+            siteId: "netcoremm",
+            visitorId
+        }).lean();
+
+        if(!visitor){
+            return res.status(404).json({
+                success: false,
+                message: "Visitor not found."
+            });
+        }
+
+        const pageViews = await pageViewModel.find({
+            siteId: "netcoremm",
+            visitorId
+        })
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .select("pagePath pageTitle referrer source createdAt")
+        .lean();
+
+        return res.status(200).json({
+            success: true,
+            data:{
+                visitor,
+                pageViews
+            }
+        });
+
+    }catch(err){
+        console.log("Visitor Details Error:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve visitor details."
+        });
+    }
+};

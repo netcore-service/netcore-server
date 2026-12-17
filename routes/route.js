@@ -6,7 +6,7 @@ const router = express.Router();
 import { createaccount, verifyotp, loginaccount, fetchaccdatas, refresh} from "../controllers/accountController.js";
 import { inquiryformdata, fetchinquirydatas, clearinquiryhistory, fetchallinquirydatas } from "../controllers/inquiryformController.js";
 import { verifyToken } from "../middlewares/verifytokenMiddleware.js";
-import { trackPageView } from "../controllers/trackingController.js";
+import { trackPageView, getVisitors, getVisitorDetails } from "../controllers/trackingController.js";
 import { getTrackingSummary } from "../controllers/trackingReportController.js";
 
 router.post("/createaccount", createaccount);
@@ -32,6 +32,8 @@ const trackingLimiter = rateLimit({
     }
 });
 router.post("/tracking", trackingLimiter, trackPageView);
+router.get("/visitors", verifyToken, getVisitors);
+router.get("/visitors/:visitorId", verifyToken, getVisitorDetails);
 
 //Traffic Report to Main Dashboard
 router.get("/trafficreportsummary", getTrackingSummary);
