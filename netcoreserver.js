@@ -9,6 +9,9 @@ import "./config/mongodb.js";
 
 const app = express();
 
+//Trust the first proxy (Render)
+app.set("trust proxy", 1);
+
 app.use(cors({
     origin:[
         "https://www.netcoremm.com",
