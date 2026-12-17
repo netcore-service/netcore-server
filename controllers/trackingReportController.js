@@ -4,7 +4,7 @@ import pageViewModel from "../models/pageViewModel.js";
 //Get Website tracking summary
 export const getTrackingSummary = async(req, res)=>{
     try{
-        const { range = "7d" } = req.query;
+        const range = req.body?.range ?? req.query?.range ?? "7d";
         const allowedRanges = ["today","7d","30d"];
 
         if(!allowedRanges.includes(range)){
@@ -14,18 +14,25 @@ export const getTrackingSummary = async(req, res)=>{
             });
         }
 
-        const now = new Date();
-        let startDate = new Date();
+        //Determine reporting period
+        const daysBack = {
+            today: 0,
+            "7d": 6,
+            "30d": 29
+        }[range];
 
-        if(range === "today"){
-            startDate.setDate(0, 0, 0, 0);
-        }else if(range === "7d"){
-            startDate.setDate(startDate.getDate() - 6);
-            startDate.setHours(0, 0, 0, 0);
-        }else{
-            startDate.setDate(startDate.getDate() - 29);
-            startDate.setHours(0, 0, 0, 0);
-        }
+        //Calculate starting Myanmar calendar date
+        const startCalendarDate = new Date(
+                Date.UTC(year, month - 1, day - daysBack)
+        )
+        const startDateString = startCalendarDate
+            .toISOString()
+            .slice(0, 18);
+
+        //Convert Myanmar midnight into UTC timestamp
+        const startDate = new Date(
+            `${startDateString}T00:00:00+06:30`
+        );
 
         const siteId = "netcoremm";
 
@@ -78,7 +85,8 @@ export const getTrackingSummary = async(req, res)=>{
                     _id:{
                         $dateToString:{
                             format: "%Y-%m-%d",
-                            date: "$createdAt"
+                            date: "$createdAt",
+                            timezone: "Asia/Yangon"
                         }
                     },
                     pageViews:{
@@ -91,12 +99,12 @@ export const getTrackingSummary = async(req, res)=>{
             },
             {
                 $project:{
+                    _id: 0,
                     date: "$_id",
                     pageViews: 1,
                     visitors:{
                         $size: "$visitors"
-                    },
-                    _id: 0
+                    }                    
                 }
             },
             {
