@@ -1,6 +1,8 @@
 import visitorModel from "../models/visitorModel.js";
 import pageViewModel from "../models/pageViewModel.js";
 
+import geoip from "geoip-lite";
+
 export const trackPageView = async(req, res)=>{
     try{
         const {
@@ -12,8 +14,19 @@ export const trackPageView = async(req, res)=>{
             source,
             deviceType,
             browser,
-            os
+            os            
         } = req.body;
+
+        //Get visitor IP address
+        const visitorIP = req.ip;
+        //Find visitor country
+        const geo = geoip.lookup(visitorIP);
+
+        const country = geo?.country || "Unknown";
+
+        console.log("IP:", visitorIP);
+        console.log("GeoIP result:", geo);
+        console.log("Country:", country);
 
         //Validate required fields
         if(
@@ -57,7 +70,8 @@ export const trackPageView = async(req, res)=>{
                     lastSeen: now,
                     deviceType: String(deviceType || "unknown").slice(0, 30),
                     browser: String(browser || "unknown").slice(0, 50),
-                    os: String(os || "unknown").slice(0, 50)
+                    os: String(os || "unknown").slice(0, 50),
+                    country: String(country || "unknown").slice(0, 50)
                 },
                 $setOnInsert:{
                     siteId, visitorId, firstSeen: now
