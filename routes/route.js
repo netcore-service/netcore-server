@@ -5,6 +5,7 @@ const router = express.Router();
 import { createaccount, verifyotp, loginaccount, fetchaccdatas, refresh} from "../controllers/accountController.js";
 import { inquiryformdata, fetchinquirydatas, clearinquiryhistory, fetchallinquirydatas } from "../controllers/inquiryformController.js";
 import { verifyToken } from "../middlewares/verifytokenMiddleware.js";
+import { trackPageView } from "../controllers/trackingController.js";
 
 router.post("/createaccount", createaccount);
 router.post("/verifyotp", verifyotp);
@@ -16,5 +17,18 @@ router.delete("/clearinquiryhistory", verifyToken, clearinquiryhistory);
 router.get("/fetchallinquirydatas", fetchallinquirydatas);
 
 router.post("/refresh", refresh);
+
+//Public website tracking endpoint
+const trackingLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message:{
+        success: false,
+        message: "Too many tracking request. Try again later."
+    }
+});
+router.post("/tracking", trackingLimiter, trackPageView);
 
 export default router;
