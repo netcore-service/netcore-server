@@ -34,6 +34,6 @@ const trackingLimiter = rateLimit({
 router.post("/tracking", trackingLimiter, trackPageView);
 
 //Traffic Report to Main Dashboard
-router.get("/trafficreportsummary", verifyToken, getTrackingSummary);
+router.get("/trafficreportsummary", getTrackingSummary);
 
 export default router;
