@@ -18,19 +18,20 @@ export const trackPageView = async(req, res)=>{
         } = req.body;
 
         //Get visitor IP address
-        const visitorIP = req.ip;
+        const forwardedFor = req.headers["x-forwarded-for"];
+        
+        const visitorIP = forwardedFor
+            ? forwardedFor.split(",")[0].trim()
+            : req.ip;
+
         //Find visitor country
         const geo = geoip.lookup(visitorIP);
 
         const country = geo?.country || "Unknown";
 
-        console.log("IP:", visitorIP);
-        console.log("GeoIP result:", geo);
+        console.log("Visitor IP:", visitorIP);
+        console.log("GeoIP:", geo);
         console.log("Country:", country);
-        console.log("req.ip:", req.ip);
-        console.log("X-Forwarded-For:", req.headers["x-forwarded-for"]);
-        console.log("X-Real-IP:", req.headers["x-real-ip"]);
-        console.log("Remote Address:", req.socket.remoteAddress);
 
         //Validate required fields
         if(
