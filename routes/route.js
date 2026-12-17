@@ -7,6 +7,7 @@ import { createaccount, verifyotp, loginaccount, fetchaccdatas, refresh} from ".
 import { inquiryformdata, fetchinquirydatas, clearinquiryhistory, fetchallinquirydatas } from "../controllers/inquiryformController.js";
 import { verifyToken } from "../middlewares/verifytokenMiddleware.js";
 import { trackPageView } from "../controllers/trackingController.js";
+import { getTrackingSummary } from "../controllers/trackingReportController.js";
 
 router.post("/createaccount", createaccount);
 router.post("/verifyotp", verifyotp);
@@ -31,5 +32,8 @@ const trackingLimiter = rateLimit({
     }
 });
 router.post("/tracking", trackingLimiter, trackPageView);
+
+//Traffic Report to Main Dashboard
+router.post("/trafficreportsummary", verifyToken, getTrackingSummary);
 
 export default router;

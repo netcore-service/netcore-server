@@ -1,0 +1,160 @@
+import visitorModel from "../models/visitorModel.js";
+import pageViewModel from "../models/pageViewModel.js";
+
+//Get Website tracking summary
+export const getTrackingSummary = async(req, res)=>{
+    try{
+        const { range = "7d" } = req.query;
+        const allowedRanges = ["today","7d","30d"];
+
+        if(!allowedRanges.includes(range)){
+            return res.status(400).json({
+                success: false,
+                message: "Invalid date range"
+            });
+        }
+
+        const now = new Date();
+        let startDate = new Date();
+
+        if(range === "today"){
+            startDate.setDate(0, 0, 0, 0);
+        }else if(range === "7d"){
+            startDate.setDate(startDate.getDate() - 6);
+            startDate.setHours(0, 0, 0, 0);
+        }else{
+            startDate.setDate(startDate.getDate() - 29);
+            startDate.setHours(0, 0, 0, 0);
+        }
+
+        const siteId = "netcoremm";
+
+        //Count page view in selected period
+        const totalPageViews = await pageViewModel.countDocuments({
+            siteId,
+            createdAt:{
+                $gte: startDate,
+                $lte: now
+            }            
+        });
+
+        //Count unique visitors in selected period
+        const uniqueVisitorIds = await pageViewModel.distinct(
+            "visitorId",
+            {
+                siteId,
+                createdAt:{
+                    $gte: startDate,
+                    $lte: now
+                }
+            }
+        );
+        const totalVisitors = uniqueVisitorIds.length;
+
+        //Active visitors in the last 5 minutes
+        const fiveMinutesAgo = new Date(
+            now.getTime() - 5 * 60 * 1000
+        );
+        const activeVisitors = await visitorModel.countDocuments({
+            siteId,
+            lastSeen:{
+                $gte: fiveMinutesAgo                
+            }
+        });
+
+        //Daily page views
+        const dailyTraffic = await pageViewModel.aggregate([
+            {
+                $match:{
+                    siteId,
+                    createdAt:{
+                        $gte: startDate,
+                        $lte: now
+                    }
+                }
+            },
+            {
+                $group:{
+                    _id:{
+                        $dateToString:{
+                            format: "%Y-%m-%d",
+                            date: "$createdAt"
+                        }
+                    },
+                    pageViews:{
+                        $sum: 1
+                    },
+                    visitors:{
+                        $addToSet: "$visitorId"
+                    }
+                }
+            },
+            {
+                $project:{
+                    date: "$_id",
+                    pageViews: 1,
+                    visitors:{
+                        $size: "$visitors"
+                    },
+                    _id: 0
+                }
+            },
+            {
+                $sort:{
+                    date: 1
+                }
+            }
+        ]);
+
+        //Most visited pages
+        const popularPages = await pageViewModel.aggregate([
+            {
+                $match:{
+                    siteId,
+                    createdAt:{
+                        $gte: startDate,
+                        $lte: now
+                    }
+                }
+            },
+            {
+                $group:{
+                    _id: "$pagePath",
+                    views:{
+                        $sum: 1
+                    }
+                }
+            },
+            {
+                $sort:{
+                    views: -1
+                }
+            },
+            {
+                $limit: 5
+            },
+            {
+                $project:{
+                    _id: 0,
+                    pagePath: "$_id",
+                    views: 1
+                }
+            }
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            data:{
+                range, totalVisitors, totalPageViews, activeVisitors, dailyTraffic, popularPages
+            }
+        });
+
+    }catch(err){
+        console.log("Traffic Report Error:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve traffic report"
+        });
+    }
+}
