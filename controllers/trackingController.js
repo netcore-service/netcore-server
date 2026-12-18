@@ -26,12 +26,12 @@ export const trackPageView = async(req, res)=>{
 
         //Find visitor country
         const geo = geoip.lookup(visitorIP);
-
         const country = geo?.country || "Unknown";
-
+        /*
         console.log("Visitor IP:", visitorIP);
         console.log("GeoIP:", geo);
         console.log("Country:", country);
+        */
 
         //Validate required fields
         if(

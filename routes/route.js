@@ -32,8 +32,8 @@ const trackingLimiter = rateLimit({
     }
 });
 router.post("/tracking", trackingLimiter, trackPageView);
-router.get("/visitors", verifyToken, getVisitors);
-router.get("/visitors/:visitorId", verifyToken, getVisitorDetails);
+router.get("/visitors", getVisitors);
+router.get("/visitors/:visitorId", getVisitorDetails);
 
 //Traffic Report to Main Dashboard
 router.get("/trafficreportsummary", getTrackingSummary);
