@@ -109,7 +109,7 @@ export const getVisitors = async(req, res)=>{
                 .sort({ lastSeen: -1 })
                 .skip(skip)
                 .limit(limit)
-                .select("visitorId firstSeen totalPageViews deviceType browser os conuntry")
+                .select("visitorId firstSeen lastSeen totalPageViews deviceType browser os country")
                 .lean(),
             visitorModel.countDocuments({
                 siteId: "netcoremm"
