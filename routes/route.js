@@ -3,7 +3,7 @@ import { rateLimit } from "express-rate-limit";
 const router = express.Router();
 
 //Import Controllers
-import { createaccount, verifyotp, loginaccount, fetchaccdatas, refresh} from "../controllers/accountController.js";
+import { createaccount, verifyotp, loginaccount, fetchaccdatas, refresh, getuseracclist } from "../controllers/accountController.js";
 import { inquiryformdata, fetchinquirydatas, clearinquiryhistory, fetchallinquirydatas } from "../controllers/inquiryformController.js";
 import { verifyToken } from "../middlewares/verifytokenMiddleware.js";
 import { trackPageView, getVisitors, getVisitorDetails } from "../controllers/trackingController.js";
@@ -17,6 +17,7 @@ router.get("/fetchaccdatas", verifyToken, fetchaccdatas);
 router.get("/fetchinquirydatas", verifyToken, fetchinquirydatas);
 router.delete("/clearinquiryhistory", verifyToken, clearinquiryhistory);
 router.get("/fetchallinquirydatas", fetchallinquirydatas);
+router.get("/getuseracclist", getuseracclist);
 
 router.post("/refresh", refresh);
 

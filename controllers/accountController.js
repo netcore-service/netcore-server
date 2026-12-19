@@ -177,6 +177,7 @@ export const loginaccount = async(req, res)=>{
     }
 }
 
+//Fetch Account Datas from Website
 export const fetchaccdatas = async(req, res)=>{
     try{
         const userId = req.user.id;
@@ -206,3 +207,28 @@ export const refresh = async(req, res)=>{
         res.json({accessToken});
     })
 }
+
+//Fetch User Account List from Dashboard
+export const getuseracclist = async(req, res)=>{
+    try{
+        const getUserAccList = await accountModel.find().lean();
+
+        if(!getUserAccList.length === 0){
+            return res.status(404).json({
+                success: false,
+                message: "User account list not found"
+            });
+        }
+        res.status(200).json({
+            success: true,
+            data: getUserAccList
+        });
+    }catch(err){
+        console.log("Get User Account List Error:", err);
+        
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+};
